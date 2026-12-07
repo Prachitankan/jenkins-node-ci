@@ -1,0 +1,11 @@
+
+{
+  "name": "jenkins-node-ci",
+  "version": "1.0.0",
+  "description": "Node.js application for learning Jenkins CI/CD",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "test": "node --test"
+  }
+}
