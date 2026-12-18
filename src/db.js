@@ -1,7 +1,7 @@
 
 const { MongoClient } = require('mongodb');
 
-async function connectDB() {
+async function connectDB(databaseName = 'learning') {
     const uri = process.env.MONGODB_URI;
 
     if (!uri) {
@@ -13,9 +13,12 @@ async function connectDB() {
     try {
         await client.connect();
         console.log('MongoDB connected successfully!');
-        return client.db('learning');
+        return {
+            db: client.db(databaseName),
+            client
+        };
     } catch (error) {
-        await client.close().catch(() => {});
+        await client.close().catch(() => { });
         throw error;
     }
 }

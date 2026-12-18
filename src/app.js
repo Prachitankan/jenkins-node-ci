@@ -178,7 +178,7 @@ const server = http.createServer(async (req, res) => {
 if (require.main === module) {
     connectDB()
         .then((database) => {
-            db = database;
+            db = database.db;
             server.listen(PORT, () => {
                 console.log(`Server running on port ${PORT}`);
             });
@@ -190,4 +190,8 @@ if (require.main === module) {
 }
 
 
-module.exports = server;
+function setDatabase(database) {
+    db = database;
+}
+
+module.exports = { server, setDatabase };
