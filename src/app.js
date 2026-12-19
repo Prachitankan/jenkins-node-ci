@@ -86,9 +86,28 @@ const server = http.createServer(async (req, res) => {
         });
 
         req.on('end', async () => {
-            try {
-                const data = JSON.parse(body);
+            let data;
 
+            try {
+                data = JSON.parse(body);
+            } catch (error) {
+                res.writeHead(400, { 'Content-Type': 'application/json' });
+                return res.end(JSON.stringify({
+                    message: 'Invalid JSON'
+                }));
+            }
+
+            if (
+                typeof data.topic !== 'string' ||
+                !data.topic.trim()
+            ) {
+                res.writeHead(400, { 'Content-Type': 'application/json' });
+                return res.end(JSON.stringify({
+                    message: 'Topic is required'
+                }));
+            }
+
+            try {
                 const result = await db.collection('users').updateOne(
                     { _id: new ObjectId(id) },
                     { $set: { topic: data.topic } }
@@ -107,15 +126,18 @@ const server = http.createServer(async (req, res) => {
                 }));
 
             } catch (error) {
-                res.writeHead(400, { 'Content-Type': 'application/json' });
+                console.error('Error updating user:', error);
+
+                res.writeHead(500, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({
-                    message: 'Invalid request data'
+                    message: 'Internal server error'
                 }));
             }
         });
     }
     else if (req.method === 'DELETE' && req.url.startsWith('/users/')) {
-        const id = req.url.split('/')[2];
+        const url = new URL(req.url, `http://${req.headers.host}`);
+        const id = url.pathname.split('/')[2];
 
         if (!ObjectId.isValid(id)) {
             res.writeHead(400, { 'Content-Type': 'application/json' });
