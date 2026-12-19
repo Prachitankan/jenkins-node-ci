@@ -5,6 +5,13 @@ const { ObjectId } = require('mongodb');
 
 const PORT = process.env.PORT || 3000;
 let db;
+function sendError(res, statusCode, message) {
+    res.writeHead(statusCode, {
+        'Content-Type': 'application/json'
+    });
+
+    res.end(JSON.stringify({ message }));
+}
 
 const server = http.createServer(async (req, res) => {
     if (req.url === '/') {
@@ -39,17 +46,11 @@ const server = http.createServer(async (req, res) => {
                     typeof user.topic !== 'string' ||
                     !user.topic.trim()
                 ) {
-                    res.writeHead(400, { 'Content-Type': 'application/json' });
-                    return res.end(JSON.stringify({
-                        message: 'Name and topic are required'
-                    }));
+                    return sendError(res, 400, 'Name and topic are required');
                 }
 
             } catch (error) {
-                res.writeHead(400, { 'Content-Type': 'application/json' });
-                return res.end(JSON.stringify({
-                    message: 'Invalid JSON'
-                }));
+                return sendError(res, 400, 'Invalid JSON');
             }
 
             try {
@@ -62,10 +63,7 @@ const server = http.createServer(async (req, res) => {
                 }));
             } catch (error) {
                 console.error(error);
-                res.writeHead(500, { 'Content-Type': 'application/json' });
-                res.end(JSON.stringify({
-                    message: 'Database error'
-                }));
+                sendError(res, 500, 'Database error');
             }
         });
     }
@@ -73,10 +71,7 @@ const server = http.createServer(async (req, res) => {
         const id = req.url.split('/')[2];
 
         if (!ObjectId.isValid(id)) {
-            res.writeHead(400, { 'Content-Type': 'application/json' });
-            return res.end(JSON.stringify({
-                message: 'Invalid user ID'
-            }));
+            return sendError(res, 400, 'Invalid user ID');
         }
 
         let body = '';
@@ -91,20 +86,14 @@ const server = http.createServer(async (req, res) => {
             try {
                 data = JSON.parse(body);
             } catch (error) {
-                res.writeHead(400, { 'Content-Type': 'application/json' });
-                return res.end(JSON.stringify({
-                    message: 'Invalid JSON'
-                }));
+                return sendError(res, 400, 'Invalid JSON');
             }
 
             if (
                 typeof data.topic !== 'string' ||
                 !data.topic.trim()
             ) {
-                res.writeHead(400, { 'Content-Type': 'application/json' });
-                return res.end(JSON.stringify({
-                    message: 'Topic is required'
-                }));
+                return sendError(res, 400, 'Topic is required');
             }
 
             try {
@@ -114,12 +103,9 @@ const server = http.createServer(async (req, res) => {
                 );
 
                 if (result.matchedCount === 0) {
-                    res.writeHead(404, { 'Content-Type': 'application/json' });
-                    return res.end(JSON.stringify({
-                        message: 'User not found'
-                    }));
+                    return sendError(res, 404, 'User not found');
                 }
-
+                
                 res.writeHead(200, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({
                     message: 'User updated successfully'
@@ -128,10 +114,7 @@ const server = http.createServer(async (req, res) => {
             } catch (error) {
                 console.error('Error updating user:', error);
 
-                res.writeHead(500, { 'Content-Type': 'application/json' });
-                res.end(JSON.stringify({
-                    message: 'Internal server error'
-                }));
+                sendError(res, 500, 'Internal server error');
             }
         });
     }
@@ -140,10 +123,7 @@ const server = http.createServer(async (req, res) => {
         const id = url.pathname.split('/')[2];
 
         if (!ObjectId.isValid(id)) {
-            res.writeHead(400, { 'Content-Type': 'application/json' });
-            return res.end(JSON.stringify({
-                message: 'Invalid user ID'
-            }));
+            return sendError(res, 400, 'Invalid user ID');
         }
 
         try {
@@ -152,10 +132,7 @@ const server = http.createServer(async (req, res) => {
             });
 
             if (result.deletedCount === 0) {
-                res.writeHead(404, { 'Content-Type': 'application/json' });
-                return res.end(JSON.stringify({
-                    message: 'User not found'
-                }));
+                return sendError(res, 404, 'User not found');
             }
 
             res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -166,10 +143,7 @@ const server = http.createServer(async (req, res) => {
         } catch (error) {
             console.error(error);
 
-            res.writeHead(500, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({
-                message: 'Database error'
-            }));
+            sendError(res, 500, 'Internal server error');
         }
     }
     else if (req.method === 'GET' && req.url === '/users') {
@@ -181,18 +155,11 @@ const server = http.createServer(async (req, res) => {
 
         } catch (error) {
             console.error('Error fetching users:', error);
-
-            res.writeHead(500, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({
-                message: 'Failed to fetch users'
-            }));
+            return sendError(res, 500, 'Failed to fetch users');
         }
     }
     else {
-        res.writeHead(404, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({
-            message: 'Route not found'
-        }));
+        return sendError(res, 404, 'Route not found');
     }
 });
 
