@@ -18,7 +18,22 @@ pipeline {
                 bat 'npm --version'
             }
         }
-
+        stage('Verify Jenkins Credentials') {
+            steps {
+                withCredentials([string(
+                credentialsId: 'demo-api-token',
+                variable: 'DEMO_API_TOKEN'
+            )]) {
+            bat '''
+                if defined DEMO_API_TOKEN (
+                    echo Credential received successfully!
+                ) else (
+                    exit /b 1
+                )
+                    '''
+                }
+            }
+        }
         stage('Install Dependencies') {
             steps {
                 echo 'Installing project dependencies...'
