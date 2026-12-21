@@ -42,11 +42,17 @@ pipeline {
         }
 
         stage('Run Tests') {
-            steps {
-                echo 'Running automated tests...'
-                bat 'npm test'
-            }
+    steps {
+        echo 'Running automated tests...'
+
+        withCredentials([string(
+            credentialsId: 'mongodb-test-uri',
+            variable: 'MONGODB_URI'
+        )]) {
+            bat 'npm test'
         }
+    }
+}
     }
 
     post {
